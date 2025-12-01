@@ -1,0 +1,124 @@
+import streamlit as st
+
+st.set_page_config(page_title="Crop Planner Pro", layout="wide")
+
+# ------------------------------
+# CROP DATABASE
+# ------------------------------
+
+crop_data = {
+    "টমেটো": {
+        "seed_rate": "৩০-৪০ গ্রাম/বিঘা",
+        "fertilizer": {
+            "Urea": "২৫ কেজি",
+            "TSP": "২০ কেজি",
+            "MOP": "১৫ কেজি",
+            "Gypsum": "৮ কেজি",
+            "Borax": "১ কেজি"
+        },
+        "pest": [
+            "ঢলে পড়া রোগ – রিডোমিল গোল্ড ২ গ্রাম/লিটার",
+            "ব্লাইট – অ্যামিস্টার টপ ১.৫ মি.লি./লিটার",
+            "ফলছিদ্রাকার পোকা – সাইপারমিথ্রিন ২ মি.লি./লিটার"
+        ],
+        "expected_yield": "৮০০–১২০০ কেজি/বিঘা",
+        "cost": 35000,
+        "sell_rate": 30,
+        "rotation": [
+            "টমেটোর পরে ভুট্টা",
+            "তারপর করলা/শসা",
+            "তারপর তরমুজ বা ডাল জাতীয় ফসল"
+        ]
+    },
+
+    "করলা": {
+        "seed_rate": "১.৫-২ কেজি/বিঘা",
+        "fertilizer": {
+            "Urea": "১৫ কেজি",
+            "TSP": "১২ কেজি",
+            "MOP": "১০ কেজি"
+        },
+        "pest": [
+            "ডাউনি মিলডিউ – রোভরাল ২ গ্রাম/লিটার",
+            "ফলের মাছি – ট্র্যাপিং + ডেল্টামেথ্রিন",
+        ],
+        "expected_yield": "১২০০–১৫০০ কেজি/বিঘা",
+        "cost": 28000,
+        "sell_rate": 35,
+        "rotation": [
+            "করলার পরে ধান নয়",
+            "শসা/তরমুজ/ভুট্টা ভালো",
+            "প্রতি ২ বছর পর করলা চাষ করা উচিত"
+        ]
+    },
+
+    "শসা": {
+        "seed_rate": "০.৮–১ কেজি/বিঘা",
+        "fertilizer": {
+            "Urea": "১৮ কেজি",
+            "TSP": "১২ কেজি",
+            "MOP": "১২ কেজি"
+        },
+        "pest": [
+            "পাউডারি মিলডিউ – সালফার ২ গ্রাম/লিটার",
+            "ফলের মাছি – ফাঁদ ব্যবহার"
+        ],
+        "expected_yield": "১০০০–১৩০০ কেজি/বিঘা",
+        "cost": 25000,
+        "sell_rate": 25,
+        "rotation": [
+            "শসার পরে ধান, ভুট্টা বা ডাল জাতীয় ফসল",
+            "শসার পরে পুনরায় শসা নয়"
+        ]
+    }
+}
+
+# ------------------------------
+# UI SECTION
+# ------------------------------
+
+st.title("🌾 Crop Planner Pro (Beta)")
+st.write("Complete crop info • Pest guide • Cost/profit calculator • Rotation adviser")
+
+crop = st.selectbox("ফসল নির্বাচন করুন", list(crop_data.keys()))
+
+info = crop_data[crop]
+
+st.subheader("📌 ফসল সম্পর্কিত তথ্য")
+
+st.write(f"**বীজের পরিমাণ:** {info['seed_rate']}")
+st.write(f"**প্রত্যাশিত উৎপাদন:** {info['expected_yield']}")
+
+st.subheader("🌱 সার প্রয়োগ (বিঘা প্রতি)")
+for k, v in info["fertilizer"].items():
+    st.write(f"- **{k}:** {v}")
+
+st.subheader("🐛 পেস্ট ম্যানেজমেন্ট")
+for p in info["pest"]:
+    st.write(f"- {p}")
+
+st.subheader("🔄 ফসল রোটেশন পরামর্শ")
+for r in info["rotation"]:
+    st.write(f"- {r}")
+
+# ------------------------------
+# PROFIT CALCULATOR
+# ------------------------------
+
+st.subheader("💰 লাভ ক্যালকুলেটর")
+
+cost = st.number_input("মোট খরচ (বিঘা প্রতি)", value=info["cost"])
+yield_amount = st.number_input("উৎপাদন (কেজি)", value=1000)
+sell_rate = st.number_input("বিক্রির মূল্য (টাকা/কেজি)", value=info["sell_rate"])
+
+total_income = yield_amount * sell_rate
+profit = total_income - cost
+
+st.write("### 📊 ফলাফল:")
+st.write(f"**মোট আয়:** {total_income} টাকা")
+st.write(f"**মোট লাভ:** {profit} টাকা")
+
+if profit > 0:
+    st.success("লাভ হয়েছে! 👍")
+else:
+    st.error("ক্ষতি হয়েছে! ⚠️")
